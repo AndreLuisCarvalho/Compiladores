@@ -1,1 +1,217 @@
-Teste
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compilador Simples de Expressões</title>
+    <style>
+        /* ==================================== */
+        /* CSS: Estilo da Página (Sem alteração) */
+        /* ==================================== */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: #252526;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            padding: 30px;
+        }
+
+        h1 {
+            color: #569cd6;
+            border-bottom: 2px solid #569cd6;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        /* Área de Código */
+        #code-input {
+            width: 100%;
+            height: 150px; /* Mantido para visualização */
+            background-color: #1e1e1e;
+            color: #9cd68c;
+            border: 1px solid #3c3c3c;
+            padding: 15px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 16px;
+            resize: vertical;
+            box-sizing: border-box;
+            margin-bottom: 15px;
+            border-radius: 4px;
+        }
+        
+        /* Área de uma linha para melhor simulação de terminal */
+        #expression-input {
+            width: 100%;
+            padding: 10px;
+            background-color: #000000;
+            color: #d4d4d4;
+            border: 1px solid #3c3c3c;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 16px;
+            box-sizing: border-box;
+            margin-bottom: 15px;
+            border-radius: 4px;
+        }
+
+        /* Botão (Mantido, mas menos focado) */
+        #run-button {
+            display: none; /* Ocultamos o botão, pois usaremos Enter */
+            width: 100%;
+            padding: 12px;
+            background-color: #569cd6;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        #run-button:hover {
+            background-color: #4a8acb;
+        }
+
+        /* Área de Resultados */
+        .output-panel {
+            margin-top: 25px;
+            border-top: 2px solid #3c3c3c;
+            padding-top: 20px;
+        }
+
+        h2 {
+            color: #ce9178;
+            font-size: 1.4em;
+            margin-bottom: 10px;
+        }
+
+        #output-area {
+            background-color: #000000;
+            color: #cccccc;
+            border: 1px solid #3c3c3c;
+            padding: 15px;
+            min-height: 100px;
+            white-space: pre-wrap;
+            font-family: 'Consolas', 'Courier New', monospace;
+            border-radius: 4px;
+        }
+
+        /* Estilos de Tokens e Valores */
+        .token { color: #808080; }
+        .decimal { color: #569cd6; font-weight: bold; }
+        .hex { color: #9cd68c; font-weight: bold; }
+        .error { color: #f44747; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Analisador e Interpretador de Expressões</h1>
+    
+    <input type="text" id="expression-input" placeholder="Digite sua expressão (Ex: 5 + 10 * 2) e pressione Enter">
+
+    <button id="run-button">Compilar e Executar</button>
+
+    <div class="output-panel">
+        <h2>Saída do Compilador</h2>
+        <pre id="output-area">Aguardando entrada...</pre>
+    </div>
+</div>
+
+<script>
+    // ====================================
+    // JAVASCRIPT: Lógica de Execução
+    // ====================================
+    
+    const inputElement = document.getElementById('expression-input');
+    const outputArea = document.getElementById('output-area');
+
+    // Função que simula a compilação (retirada do botão)
+    function runCompilation() {
+        const inputCode = inputElement.value.trim();
+
+        if (!inputCode) {
+            outputArea.innerHTML = '<span class="error">ERRO: Nenhuma expressão digitada.</span>';
+            return;
+        }
+
+        // --- SIMULAÇÃO DO PROCESSO DE COMPILAÇÃO (Mantido do código anterior) ---
+        
+        const tokens = [];
+        // Esta expressão regular simples quebra por + e *
+        const parts = inputCode.split(/([+\*])/).filter(p => p.trim() !== ''); 
+
+        for (const part of parts) {
+            const trimmedPart = part.trim();
+            if (trimmedPart === '+') {
+                tokens.push({ type: 'PLUS', value: '+' });
+            } else if (trimmedPart === '*') {
+                tokens.push({ type: 'TIMES', value: '*' });
+            } else if (!isNaN(parseInt(trimmedPart))) {
+                tokens.push({ type: 'NUMBER', value: parseInt(trimmedPart) });
+            } else if (trimmedPart) {
+                 outputArea.innerHTML = `<span class="error">--- ERRO LÉXICO ---</span>\n<span class="error">Caractere ou token ilegal encontrado: '${trimmedPart}'</span>`;
+                 return;
+            }
+        }
+        
+        let result;
+        try {
+            // Simulação de cálculo (Eval)
+            result = eval(inputCode); 
+            // Garante que a multiplicação vem antes (como o código Python faz)
+            if (typeof result !== 'number' || !Number.isInteger(result)) throw new Error("Cálculo inválido.");
+
+        } catch (e) {
+            outputArea.innerHTML = `<span class="error">--- ERRO SINTÁTICO/CÁLCULO ---</span>\n<span class="error">Expressão inválida. Verifique a sintaxe.</span>`;
+            return;
+        }
+
+        // 3. GERAÇÃO DE SAÍDA
+        const tokenDisplay = tokens.map(t => `<span class="token">${t.type}(${t.value})</span>`).join(' ');
+        
+        const outputHTML = `
+--- Resultado da Compilação ---
+Expressão Processada: ${inputCode}
+Tokens Gerados: ${tokenDisplay}
+---------------------------------
+Resultado Decimal: <span class="decimal">${result}</span>
+Resultado Hexadecimal: <span class="hex">${'0x' + result.toString(16)}</span>
+-------------------------------
+        `;
+        
+        outputArea.innerHTML = outputHTML;
+        
+        // Limpa o input após a execução para simular o terminal
+        inputElement.value = '';
+    }
+
+    // --- NOVO LISTENER PARA TECLA ENTER ---
+    inputElement.addEventListener('keypress', function(event) {
+        // Verifica se a tecla pressionada é Enter (código 13 ou 'Enter')
+        if (event.key === 'Enter') {
+            event.preventDefault(); // Impede o comportamento padrão do Enter (como enviar um formulário)
+            runCompilation();
+        }
+    });
+
+    // Ocultamos o botão, mas podemos manter este listener por segurança
+    document.getElementById('run-button').addEventListener('click', runCompilation);
+    
+</script>
+
+</body>
+</html>
